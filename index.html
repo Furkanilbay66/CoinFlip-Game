@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yazı–Tura+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-left:#770b2b;
+      --bg-right:#0b6c71;
+      --card:#ffffff;
+      --soft:#f3f4f6;
+      --text:#101020;
+      --muted:#5b5f75;
+      --primary:#770b2b;
+      --primary-600:#5f0822;
+      --shadow: 0 18px 40px rgba(0,0,0,.25);
+      --radius: 14px;
+    }
+    body.dark{
+      --bg-left:#0a0f1c;
+      --bg-right:#101b2a;
+      --card:#121827;
+      --soft:#192237;
+      --text:#e6e9f2;
+      --muted:#a6b0c5;
+      --primary:#7c5cff;
+      --primary-600:#6a49ff;
+      --shadow: 0 18px 40px rgba(0,0,0,.5);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0 }
+    html,body{ height:100% }
+    body{
+      font-family:"Rubik", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(to right, var(--bg-left) 50%, var(--bg-right) 50%) fixed;
+      display:flex; align-items:center; justify-content:center;
+      padding: 24px; color: var(--text);
+      transition: background .3s ease, color .3s ease;
+    }
+
+    .container{
+      width:min(520px, 94vw);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:26px 22px;
+      perspective: 800px;
+      transition: background .3s ease, box-shadow .3s ease;
+    }
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;
+    }
+    .title{ font-weight:800; font-size:1.2rem; letter-spacing:.2px }
+    .theme-btn{
+      padding:8px 12px; border-radius:10px; border:2px solid var(--primary); background:transparent; color:var(--primary);
+      font-weight:700; cursor:pointer;
+    }
+
+    .stats{
+      display:flex; gap:10px; font-weight:600; color:var(--muted); flex-wrap:wrap;
+    }
+    .badge{ background:var(--soft); color:inherit; border-radius:999px; padding:6px 10px; font-size:.92rem }
+
+    .controls{
+      display:grid; grid-template-columns: 1fr; gap:10px; margin-top:14px;
+      background: var(--soft); padding:12px; border-radius:12px;
+    }
+    .row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+    .row label{ font-weight:600 }
+    select, input[type="range"]{
+      flex:1; min-width:160px;
+      accent-color: var(--primary);
+    }
+    .pct{
+      width:56px; text-align:center; font-weight:700
+    }
+    .hint{ font-size:.85rem; color:var(--muted) }
+
+    .coin-wrap{ margin:20px auto 8px; width:170px; height:170px; position:relative }
+    .coin{
+      position:relative; width:170px; height:170px; margin:0 auto;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 16px 24px rgba(0,0,0,.25));
+    }
+    .face{
+      position:absolute; inset:0; backface-visibility:hidden; display:grid; place-items:center;
+      border-radius:50%; overflow:hidden;
+      background: radial-gradient(circle at 30% 30%, #f3f0e6, #c9b88c 60%, #a08c57);
+      box-shadow: inset 0 0 0 6px #d8caa3, inset 0 0 0 10px #a08952, inset 0 0 30px rgba(0,0,0,.25);
+    }
+    body.dark .face{
+      background: radial-gradient(circle at 30% 30%, #f1e7cc, #c3ad75 60%, #8d7743);
+      box-shadow: inset 0 0 0 6px #d4c18d, inset 0 0 0 10px #8e773f, inset 0 0 30px rgba(0,0,0,.35);
+    }
+    .face img{ width:92%; height:92%; object-fit:cover; border-radius:50%; background:#e6d8b0 }
+
+    .tails{ transform: rotateX(180deg) }
+
+    @keyframes spin-tura{  /* TURA ile bitsin: 6 tur */
+      0%{ transform: rotateX(0deg) }
+      100%{ transform: rotateX(2160deg) }
+    }
+    @keyframes spin-yazi{  /* YAZI ile bitsin: 5.5 tur */
+      0%{ transform: rotateX(0deg) }
+      100%{ transform: rotateX(1980deg) }
+    }
+    .animate-tura{ animation: spin-tura 2.2s cubic-bezier(.2,.7,.2,1) forwards }
+    .animate-yazi{ animation: spin-yazi 2.2s cubic-bezier(.2,.7,.2,1) forwards }
+
+    .result{ text-align:center; font-weight:800; margin-top:8px; min-height:28px }
+    .buttons{ display:flex; gap:12px; margin-top:14px }
+    button.main{
+      flex:1; padding:12px 0; font-weight:800;
+      border-radius:10px; cursor:pointer; border:2px solid var(--primary);
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+      user-select:none;
+    }
+    #flip-btn{ background: var(--primary); color:#fff; box-shadow: 0 8px 18px rgba(0,0,0,.18) }
+    #flip-btn:hover{ transform: translateY(-1px) }
+    #reset-btn{ background:#fff; color: var(--primary) }
+    body.dark #reset-btn{ background:#0f1526 }
+    button:disabled{ opacity:.6; cursor:not-allowed; transform:none !important; box-shadow:none !important }
+
+    .history{
+      margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+      min-height:34px;
+    }
+    .chip{ padding:6px 10px; border-radius:999px; background:var(--soft); font-weight:700 }
+    .chip.tura{ border:2px solid #22c55e }
+    .chip.yazi{ border:2px solid #f59e0b }
+
+    @media (max-width:460px){
+      .coin-wrap,.coin{ width:150px; height:150px }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title">Yazı–Tura+</div>
+      <button id="theme-btn" class="theme-btn" aria-pressed="false">🌙 Koyu Tema</button>
+    </div>
+
+    <div class="stats" aria-live="polite">
+      <span id="cnt-tura" class="badge">Tura: 0</span>
+      <span id="cnt-yazi" class="badge">Yazı: 0</span>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <label for="mode">Mod:</label>
+        <select id="mode">
+          <option value="fair">Adil</option>
+          <option value="biased">Ağırlıklı</option>
+        </select>
+        <label for="bias">Yazı %</label>
+        <input id="bias" type="range" min="0" max="100" value="50" disabled>
+        <span id="bias-val" class="pct">50%</span>
+      </div>
+      <div class="hint">Adil modda olasılıklar %50–%50. Ağırlıklı modda “Yazı” çıkma olasılığını ayarlayabilirsin.</div>
+    </div>
+
+    <div class="coin-wrap">
+      <div id="coin" class="coin" aria-label="Yazı tura parası" role="img">
+        <div class="face heads">
+          <img src="tura.jpg" alt="Tura yüzü">
+        </div>
+        <div class="face tails">
+          <img src="yazi.jpg" alt="Yazı yüzü">
+        </div>
+      </div>
+    </div>
+
+    <div id="result" class="result" aria-live="polite"></div>
+
+    <div class="buttons">
+      <button id="flip-btn" class="main">Döndür</button>
+      <button id="reset-btn" class="main">Sıfırla</button>
+    </div>
+
+    <div id="history" class="history" aria-live="polite"></div>
+  </div>
+
+  <script>
+    // === State ===
+    let tura = 0;   // Heads
+    let yazi = 0;   // Tails
+    let history = []; // son 10, en yeni başta
+
+    // === Elements ===
+    const coin      = document.getElementById('coin');
+    const flipBtn   = document.getElementById('flip-btn');
+    const resetBtn  = document.getElementById('reset-btn');
+    const cntTura   = document.getElementById('cnt-tura');
+    const cntYazi   = document.getElementById('cnt-yazi');
+    const resultEl  = document.getElementById('result');
+    const histEl    = document.getElementById('history');
+
+    const modeSel   = document.getElementById('mode');
+    const biasRange = document.getElementById('bias');
+    const biasVal   = document.getElementById('bias-val');
+
+    const themeBtn  = document.getElementById('theme-btn');
+
+    // === Audio: "cling" efekti (Web Audio API) ===
+    function playCling(){
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      const g  = ctx.createGain();
+
+      o1.type = 'triangle'; o1.frequency.value = 1500; // ince tın
+      o2.type = 'square';   o2.frequency.value = 2300; // metalik his
+
+      const now = ctx.currentTime;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(0.4, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18); // kısa “cling”
+
+      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+
+      o1.start(now); o2.start(now);
+      o1.stop(now + 0.2); o2.stop(now + 0.2);
+
+      // otomatik kapanış
+      setTimeout(()=>ctx.close(), 250);
+    }
+
+    // === UI helpers ===
+    function updateStats(){
+      cntTura.textContent = `Tura: ${tura}`;
+      cntYazi.textContent = `Yazı: ${yazi}`;
+    }
+
+    function renderHistory(){
+      histEl.innerHTML = '';
+      history.slice(0,10).forEach(item=>{
+        const span = document.createElement('span');
+        span.className = 'chip ' + (item === 'TURA' ? 'tura' : 'yazi');
+        span.textContent = item === 'TURA' ? 'Tura' : 'Yazı';
+        histEl.appendChild(span);
+      });
+    }
+
+    function disableFlip(ms=2200){
+      flipBtn.disabled = true;
+      setTimeout(()=>{ flipBtn.disabled = false; }, ms + 120);
+    }
+
+    function clearAnimation(){
+      coin.classList.remove('animate-tura','animate-yazi');
+      // transform’u resetle (görsel tutarlılık için)
+      coin.style.transform = 'rotateX(0deg)';
+      setTimeout(()=>{ coin.style.transform = ''; }, 0);
+    }
+
+    // === Bias / Mode ===
+    function currentYaziProbability(){
+      if(modeSel.value === 'fair') return 0.5;
+      return Math.max(0, Math.min(1, biasRange.value / 100));
+    }
+    modeSel.addEventListener('change', ()=>{
+      const isFair = modeSel.value === 'fair';
+      biasRange.disabled = isFair;
+      biasVal.textContent = `${biasRange.value}%`;
+    });
+    biasRange.addEventListener('input', ()=>{
+      biasVal.textContent = `${biasRange.value}%`;
+    });
+
+    // === Theme ===
+    function toggleTheme(){
+      const darkOn = !document.body.classList.contains('dark');
+      document.body.classList.toggle('dark', darkOn);
+      themeBtn.textContent = darkOn ? '☀️ Açık Tema' : '🌙 Koyu Tema';
+      themeBtn.setAttribute('aria-pressed', String(darkOn));
+    }
+    themeBtn.addEventListener('click', toggleTheme);
+
+    // === Game logic ===
+    function flip(){
+      // Mevcut animasyonu sıfırla
+      clearAnimation();
+
+      // Yazı olasılığına göre sonuç seç
+      const probYazi = currentYaziProbability();
+      const isYazi = Math.random() < probYazi; // true => YAZI, false => TURA
+
+      // Küçük gecikmeyle animasyona başla
+      setTimeout(()=>{
+        if(isYazi){
+          coin.classList.add('animate-yazi'); // Yazı ile bitsin
+          yazi++;
+          resultEl.textContent = 'Sonuç: Yazı';
+          history.unshift('YAZI');
+        }else{
+          coin.classList.add('animate-tura'); // Tura ile bitsin
+          tura++;
+          resultEl.textContent = 'Sonuç: Tura';
+          history.unshift('TURA');
+        }
+
+        // Animasyon bitince sayaç & ses & geçmiş
+        setTimeout(()=>{
+          updateStats();
+          renderHistory();
+          playCling();
+        }, 2200);
+      }, 60);
+
+      disableFlip(2200);
+    }
+
+    function resetAll(){
+      tura = 0; yazi = 0; history = [];
+      updateStats();
+      renderHistory();
+      resultEl.textContent = '';
+      clearAnimation();
+    }
+
+    // Events
+    flipBtn.addEventListener('click', flip);
+    resetBtn.addEventListener('click', resetAll);
+
+    // İlk durum
+    updateStats();
+    renderHistory();
+  </script>
+</body>
+</html>
